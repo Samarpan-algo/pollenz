@@ -29,9 +29,12 @@ class JwtServiceTest {
 	@Test
 	void tamperedTokenIsRejected() {
 		String token = jwt.issue(42L);
-		// Change one character of the signature (the last segment).
-		char last = token.charAt(token.length() - 1);
-		String tampered = token.substring(0, token.length() - 1) + (last == 'A' ? 'B' : 'A');
+		// Change the FIRST character of the signature (the last segment). Not the last one: a 32-byte
+		// signature is 43 Base64URL characters, and the last character carries 2 unused bits, so swapping
+		// it (for example A for B) can decode to the very same signature and the token would still pass.
+		int sigStart = token.lastIndexOf('.') + 1;
+		char first = token.charAt(sigStart);
+		String tampered = token.substring(0, sigStart) + (first == 'A' ? 'B' : 'A') + token.substring(sigStart + 1);
 
 		assertThat(jwt.parseUserId(tampered)).isEmpty();
 	}

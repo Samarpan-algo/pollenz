@@ -200,6 +200,10 @@ const TARGETS = SHAPES.map(({ grid, palette }) =>
 // One fixed set of tiles: exactly as many as the largest shape needs.
 const TILE_COUNT = Math.max(...TARGETS.map((t) => t.length))
 
+// The caption switches halfway through the tile movement (first tile starting to last tile
+// arriving), so its name and colour match the shape the tiles are forming.
+const CAPTION_DELAY_MS = Math.round((MOVE_MS + (TILE_COUNT - 1) * STAGGER_MS) / 2)
+
 /**
  * Where tile `i` should be in shape `s`. Tiles beyond the shape's own cells shrink to zero on top
  * of a cell the shape already uses, so they vanish into the picture rather than into empty space.
@@ -228,6 +232,7 @@ if (import.meta.env.DEV) {
 export default function HoneycombHero({ className = '' }) {
   const reducedMotion = usePrefersReducedMotion()
   const [index, setIndex] = useState(0)
+  const [captionIndex, setCaptionIndex] = useState(0)
 
   // Advance to the next shape every STEP_MS, looping forever. Skipped with reduced motion; the
   // cleanup clears the timer on unmount and when reduced motion is switched on.
@@ -239,7 +244,15 @@ export default function HoneycombHero({ className = '' }) {
 
   // With reduced motion, show the first shape as a still image.
   const shapeIndex = reducedMotion ? 0 : index
-  const shape = SHAPES[shapeIndex]
+  const shape = SHAPES[reducedMotion ? 0 : captionIndex]
+
+  // When the shape changes, update the caption CAPTION_DELAY_MS later. The cleanup clears the
+  // pending timer on unmount and when the shape changes again first.
+  useEffect(() => {
+    if (reducedMotion) return undefined
+    const timer = setTimeout(() => setCaptionIndex(index), CAPTION_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [index, reducedMotion])
 
   return (
     <figure className={`flex flex-col items-center gap-2 ${className}`}>
