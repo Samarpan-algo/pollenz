@@ -8,7 +8,8 @@ export function RequireAuth() {
   return <Outlet />
 }
 
-export function Layout() {
+/** App shell for signed-in pages. Renders `children` if given, otherwise the matched child route. */
+export function Layout({ children }) {
   const { user, signOut } = useAuth()
   const link = ({ isActive }) => (isActive ? 'font-semibold text-accent' : 'text-slate-600 hover:text-slate-900')
   return (
@@ -31,7 +32,7 @@ export function Layout() {
         </nav>
       </header>
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
     </div>
   )

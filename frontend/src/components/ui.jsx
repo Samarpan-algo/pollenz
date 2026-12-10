@@ -1,4 +1,31 @@
+/** Pollenz mark: a marigold hexagon with three dots (people pooling), plus the wordmark. */
+export function Logo({ className = '' }) {
+  return (
+    <span className={`inline-flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink ${className}`}>
+      <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden="true">
+        <polygon points="12,1 22,6.5 22,17.5 12,23 2,17.5 2,6.5" fill="var(--color-marigold)" />
+        <circle cx="12" cy="8.5" r="2.2" fill="var(--color-ink)" />
+        <circle cx="8.2" cy="14.5" r="2.2" fill="var(--color-ink)" />
+        <circle cx="15.8" cy="14.5" r="2.2" fill="var(--color-ink)" />
+      </svg>
+      Pollenz
+    </span>
+  )
+}
+
+/** Link styled as a button, for navigation actions. */
+export function ButtonLink({ variant = 'primary', className = '', as: Component = 'a', ...props }) {
+  return (
+    <Component
+      className={`inline-flex items-center justify-center rounded-full border px-5 py-2.5 text-sm font-semibold ${BUTTON_STYLES[variant]} ${className}`}
+      {...props}
+    />
+  )
+}
+
 const BUTTON_STYLES = {
+  brand: 'bg-marigold text-ink hover:bg-marigold-dark border-transparent',
+  ghost: 'bg-transparent text-ink hover:bg-marigold-soft border-transparent',
   primary: 'bg-accent text-white hover:bg-accent-dark border-transparent',
   secondary: 'bg-white text-slate-800 hover:bg-slate-100 border-slate-300',
   danger: 'bg-white text-red-700 hover:bg-red-50 border-red-300',
