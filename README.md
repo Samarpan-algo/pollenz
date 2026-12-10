@@ -2,6 +2,11 @@
 
 [![CI](https://github.com/Samarpan-algo/pollenz/actions/workflows/ci.yml/badge.svg)](https://github.com/Samarpan-algo/pollenz/actions/workflows/ci.yml)
 
+**Live demo:** https://pollenz.vercel.app ([API docs](https://pollenz-api.onrender.com/swagger-ui.html))
+
+> The backend runs on Render's free plan and sleeps after 15 minutes without traffic, so the first
+> request after a pause can take about a minute.
+
 Quick-commerce apps such as Blinkit, Instamart and Zepto charge delivery and handling fees on small
 orders and set a minimum order value for free delivery. Students in the same hostel often order
 small amounts separately and pay the fees several times. Pollenz lets one person (the host) open a
