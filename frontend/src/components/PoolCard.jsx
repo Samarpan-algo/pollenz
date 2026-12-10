@@ -17,13 +17,16 @@ export default function PoolCard({ pool }) {
             {pool.status === 'OPEN' && <span className="text-sm font-semibold">{timeLeft(pool.closesAt)}</span>}
           </div>
         </div>
-        <div className="space-y-1">
-          <ProgressBar current={pool.currentAmountPaise} target={pool.targetAmountPaise} />
-          <p className="text-sm">
-            <span className="font-bold">{formatPaise(pool.currentAmountPaise)}</span>
-            <span className="text-ink-muted"> of {formatPaise(pool.targetAmountPaise)}</span>
-          </p>
-        </div>
+        {/* The estimate only means something before billing; later statuses hide it. */}
+        {(pool.status === 'OPEN' || pool.status === 'LOCKED') && (
+          <div className="space-y-1">
+            <ProgressBar current={pool.currentAmountPaise} target={pool.targetAmountPaise} />
+            <p className="text-sm">
+              <span className="font-bold">{formatPaise(pool.currentAmountPaise)}</span>
+              <span className="text-ink-muted"> of {formatPaise(pool.targetAmountPaise)}</span>
+            </p>
+          </div>
+        )}
         <p className="text-xs text-ink-muted">
           {pool.memberCount} {pool.memberCount === 1 ? 'member' : 'members'} · host {pool.hostName}
         </p>
