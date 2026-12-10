@@ -7,6 +7,7 @@ import { useLoad } from '../hooks/useLoad.js'
 import { MAX_PAISE, parseRupees } from '../lib/money.js'
 import PoolCard from '../components/PoolCard.jsx'
 import {
+  Avatar,
   Button,
   Card,
   Empty,
@@ -33,11 +34,14 @@ function InviteCode({ code }) {
     }
   }
   return (
-    <div className="flex items-center gap-2 text-sm">
-      <span className="text-slate-600">Invite code</span>
-      <code className="rounded bg-slate-100 px-2 py-1 font-mono text-base tracking-wider">{code}</code>
-      <Button variant="secondary" onClick={copy} className="px-3 py-1">
-        {copied ? 'Copied' : 'Copy'}
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed border-marigold bg-marigold-soft p-4">
+      <div className="min-w-0">
+        <p className="text-xs font-bold tracking-wide text-marigold-ink uppercase">Invite code</p>
+        <code className="font-mono text-2xl font-bold tracking-widest">{code}</code>
+        <p className="text-xs text-ink-muted">Share it so your hostelmates can join.</p>
+      </div>
+      <Button onClick={copy} className="ml-auto">
+        <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
       </Button>
     </div>
   )
@@ -120,8 +124,16 @@ export default function CommunityPage() {
 
   return (
     <>
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold">{c.name}</h1>
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <Avatar name={c.name} size="lg" />
+          <div className="min-w-0">
+            <h1 className="truncate text-3xl font-extrabold tracking-tight">{c.name}</h1>
+            <p className="text-sm text-ink-muted">
+              {c.members.length} {c.members.length === 1 ? 'member' : 'members'}
+            </p>
+          </div>
+        </div>
         <InviteCode code={c.inviteCode} />
       </div>
 
@@ -138,19 +150,21 @@ export default function CommunityPage() {
             <StartPoolForm communityId={id} />
           </Card>
         )}
-        <Select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          {POOL_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </Select>
+        <div className="sm:max-w-xs">
+          <Select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">All statuses</option>
+            {POOL_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
+        </div>
         {pools.loading && !pools.data && <Loading />}
         {pools.error && <ErrorText>{pools.error.message}</ErrorText>}
         {pools.data && pools.data.length === 0 && <Empty>No pools here yet.</Empty>}
         {pools.data && pools.data.length > 0 && (
-          <ul className="space-y-2">
+          <ul className="grid gap-3 sm:grid-cols-2">
             {pools.data.map((p) => (
               <li key={p.id}>
                 <PoolCard pool={p} />
@@ -161,12 +175,13 @@ export default function CommunityPage() {
       </Section>
 
       <Section title={`Members (${c.members.length})`}>
-        <Card>
-          <ul className="divide-y divide-slate-100">
+        <Card className="py-1">
+          <ul className="divide-y divide-line">
             {c.members.map((m) => (
-              <li key={m.userId} className="flex justify-between py-2 text-sm">
-                <span>{m.name}</span>
-                <span className="text-xs text-slate-500">{m.role}</span>
+              <li key={m.userId} className="flex items-center gap-3 py-2.5 text-sm">
+                <Avatar name={m.name} size="sm" />
+                <span className="min-w-0 flex-1 truncate font-medium">{m.name}</span>
+                <span className="text-xs text-ink-muted">{m.role}</span>
               </li>
             ))}
           </ul>

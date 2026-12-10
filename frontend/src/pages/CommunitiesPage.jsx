@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { createCommunity, joinCommunity, listCommunities } from '../api/communities.js'
 import { useAction } from '../hooks/useAction.js'
 import { useLoad } from '../hooks/useLoad.js'
-import { Button, Card, Empty, ErrorText, Field, Input, Loading, Section } from '../components/ui.jsx'
+import { Avatar, Button, Card, Empty, ErrorText, Field, Input, Loading, Section } from '../components/ui.jsx'
 
 function NameForm({ label, buttonLabel, busyLabel, onSubmit, ...inputProps }) {
   const [value, setValue] = useState('')
@@ -33,18 +33,24 @@ export default function CommunitiesPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Your communities</h1>
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-tight">Your communities</h1>
+        <p className="mt-1 text-ink-muted">A community is your hostel or flat. Pools live inside it.</p>
+      </div>
       {loading && !data && <Loading />}
       {error && <ErrorText>{error.message}</ErrorText>}
       {data && data.length === 0 && <Empty>You are not in any community yet. Create one or join with an invite code.</Empty>}
       {data && data.length > 0 && (
-        <ul className="space-y-2">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {data.map((c) => (
             <li key={c.id}>
-              <Link to={`/communities/${c.id}`} className="block">
-                <Card className="flex items-center justify-between hover:border-accent">
-                  <span className="font-medium">{c.name}</span>
-                  <span className="text-xs text-slate-500">{c.role}</span>
+              <Link to={`/communities/${c.id}`} className="block rounded-2xl">
+                <Card className="flex items-center gap-3 transition-colors hover:border-marigold">
+                  <Avatar name={c.name} size="lg" />
+                  <span className="min-w-0 flex-1 truncate text-lg font-bold">{c.name}</span>
+                  <span className="shrink-0 rounded-full bg-paper px-2 py-0.5 text-xs font-semibold text-ink-muted ring-1 ring-line">
+                    {c.role}
+                  </span>
                 </Card>
               </Link>
             </li>
