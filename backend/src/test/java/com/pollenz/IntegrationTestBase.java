@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -38,6 +39,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @SpringBootTest(properties = "pollenz.scheduling.enabled=false")
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 @Import({ TestcontainersConfiguration.class, TestClockConfiguration.class })
 public abstract class IntegrationTestBase {
 

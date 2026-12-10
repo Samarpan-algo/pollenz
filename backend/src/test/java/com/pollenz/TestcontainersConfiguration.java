@@ -12,7 +12,9 @@ class TestcontainersConfiguration {
 	@Bean
 	@ServiceConnection
 	PostgreSQLContainer postgresContainer() {
-		return new PostgreSQLContainer(DockerImageName.parse("postgres:17"));
+		// The init script adds Supabase's Data API roles and grants, so tests run against the same
+		// privileges a real Supabase project has.
+		return new PostgreSQLContainer(DockerImageName.parse("postgres:17")).withInitScript("supabase-roles.sql");
 	}
 
 }

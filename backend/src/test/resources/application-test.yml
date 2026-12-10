@@ -1,0 +1,6 @@
+# Test profile. The datasource comes from Testcontainers (@ServiceConnection), so only the JWT
+# secret is needed here.
+
+pollenz:
+  jwt:
+    secret: test-only-secret-not-used-anywhere-else-0123456789

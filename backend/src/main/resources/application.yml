@@ -5,9 +5,14 @@ spring:
   application:
     name: pollenz-backend
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5433/pollenz}
-    username: ${DB_USER:pollenz}
-    password: ${DB_PASSWORD:pollenz}
+    # No defaults here on purpose: a deployment that forgets a variable fails at startup instead of
+    # silently using local values. Local defaults live in application-dev.yml.
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      # Supabase's pooler caps connections per project; keep this small on the free tier.
+      maximum-pool-size: ${DB_POOL_SIZE:10}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -24,8 +29,8 @@ management:
 pollenz:
   cors-origin: ${CORS_ORIGIN:http://localhost:5173}
   jwt:
-    # DEV ONLY default. Always set JWT_SECRET (>= 32 bytes) in any shared or production environment.
-    secret: ${JWT_SECRET:dev-only-insecure-secret-change-me-0123456789abcdef}
+    # Required, at least 32 bytes. There is no default outside the dev and test profiles.
+    secret: ${JWT_SECRET}
     expiry-hours: 24
   scheduling:
     # Integration tests set this to false and call the jobs directly.
