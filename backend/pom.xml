@@ -150,6 +150,23 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<!-- Only for `mvnw spring-boot:run`: local defaults from application-dev.yml. The jar does not use it. -->
+					<profiles>
+						<profile>dev</profile>
+					</profiles>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<!-- Dev defaults (local DB password, dev JWT secret) never ship: even with the dev profile
+					     switched on by mistake, the deployed jar has no fallback secrets to use. -->
+					<excludes>
+						<exclude>application-dev.yml</exclude>
+					</excludes>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
