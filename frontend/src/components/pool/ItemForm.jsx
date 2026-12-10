@@ -31,7 +31,7 @@ export default function ItemForm({ initial, submitLabel, onSubmit, onCancel, onC
   }
 
   return (
-    <form onSubmit={submit} className="space-y-2 rounded-md bg-slate-50 p-3">
+    <form onSubmit={submit} className="space-y-2 rounded-xl bg-paper p-3">
       <Field label="Item">
         <Input required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
       </Field>

@@ -63,22 +63,22 @@ export default function ChatPanel({ poolId, user, realtime }) {
   return (
     <Section
       title="Chat"
-      action={!connected && <span className="text-xs font-medium text-amber-700">Reconnecting...</span>}
+      action={!connected && <span className="text-xs font-semibold text-owe">Reconnecting...</span>}
     >
-      <div className="max-h-80 min-h-24 space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3">
-        {messages.length === 0 && <p className="text-sm text-slate-500">No messages yet. Say hello.</p>}
+      <div className="max-h-80 min-h-24 space-y-3 overflow-y-auto rounded-2xl border border-line bg-surface p-3 lg:max-h-[60vh] lg:min-h-64">
+        {messages.length === 0 && <p className="text-sm text-ink-muted">No messages yet. Say hello.</p>}
         {messages.map((m) => {
           const mine = m.senderId === user.id
           return (
             <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-ink-muted">
                 {mine ? 'You' : m.senderName}
                 {' · '}
                 {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
               <p
-                className={`max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-1.5 text-sm ${
-                  mine ? 'bg-accent text-white' : 'bg-slate-100 text-slate-900'
+                className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-1.5 text-sm ${
+                  mine ? 'rounded-br-sm bg-marigold text-ink' : 'rounded-bl-sm bg-paper text-ink ring-1 ring-line'
                 }`}
               >
                 {m.body}
