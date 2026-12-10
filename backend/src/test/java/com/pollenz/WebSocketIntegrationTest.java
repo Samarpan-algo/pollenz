@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.lang.reflect.Type;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -203,6 +205,30 @@ class WebSocketIntegrationTest extends IntegrationTestBase {
 		}
 	}
 
+	/**
+	 * Polls until one event of each type has arrived, in any order, skipping other types; fails after the
+	 * timeout. Use this when one action publishes several events: the broker delivers them on a thread pool,
+	 * so they can arrive in either order, and awaitEvent would discard the one that comes first.
+	 */
+	private Map<String, JsonNode> awaitEvents(BlockingQueue<JsonNode> events, String... types) throws Exception {
+		Set<String> wanted = Set.of(types);
+		Map<String, JsonNode> seen = new HashMap<>();
+		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS);
+		while (seen.size() < wanted.size()) {
+			long left = deadline - System.nanoTime();
+			JsonNode event = left <= 0 ? null : events.poll(left, TimeUnit.NANOSECONDS);
+			if (event == null) {
+				break;
+			}
+			String type = event.get("type").asString();
+			if (wanted.contains(type)) {
+				seen.putIfAbsent(type, event);
+			}
+		}
+		assertThat(seen.keySet()).as("events received").containsExactlyInAnyOrder(types);
+		return seen;
+	}
+
 	private void sendChat(StompSession session, long poolId, String body) {
 		session.send("/app/pools/" + poolId + "/chat", Map.of("body", body));
 	}
@@ -283,9 +309,9 @@ class WebSocketIntegrationTest extends IntegrationTestBase {
 
 		markPaid(p.host().token(), p.poolId(), memberId);
 
-		awaitEvent(events, "PAYMENT_UPDATED");
-		JsonNode settled = awaitEvent(events, "POOL_UPDATED");
-		assertThat(settled.get("payload").get("status").asString()).isEqualTo("SETTLED");
+		// One payment publishes PAYMENT_UPDATED and, as it settles the pool, POOL_UPDATED: in either order.
+		Map<String, JsonNode> received = awaitEvents(events, "PAYMENT_UPDATED", "POOL_UPDATED");
+		assertThat(received.get("POOL_UPDATED").get("payload").get("status").asString()).isEqualTo("SETTLED");
 	}
 
 	@Test
