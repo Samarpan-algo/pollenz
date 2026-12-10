@@ -1,6 +1,6 @@
 package com.pollenz.auth;
 
-import java.time.Instant;
+import java.time.Clock;
 import java.util.Locale;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -20,11 +20,16 @@ public class AuthService {
 	private final UserRepository users;
 	private final PasswordEncoder encoder;
 	private final JwtService jwt;
+	private final Clock clock;
+	/** A real BCrypt hash to check against when the email is unknown; see {@link #login}. */
+	private final String dummyHash;
 
-	public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt) {
+	public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt, Clock clock) {
 		this.users = users;
 		this.encoder = encoder;
 		this.jwt = jwt;
+		this.clock = clock;
+		this.dummyHash = encoder.encode("dummy-password-for-unknown-emails");
 	}
 
 	@Transactional
@@ -33,7 +38,7 @@ public class AuthService {
 		if (users.existsByEmail(email)) {
 			throw emailTaken();
 		}
-		User user = new User(req.name().trim(), email, encoder.encode(req.password()), Instant.now());
+		User user = new User(req.name().trim(), email, encoder.encode(req.password()), clock.instant());
 		try {
 			users.saveAndFlush(user);
 		}
@@ -46,10 +51,14 @@ public class AuthService {
 
 	@Transactional(readOnly = true)
 	public AuthResponse login(LoginRequest req) {
-		User user = users.findByEmail(normalize(req.email()))
-				.filter(u -> encoder.matches(req.password(), u.getPasswordHash()))
-				.orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS",
-						"Invalid email or password"));
+		User user = users.findByEmail(normalize(req.email())).orElse(null);
+		// Run BCrypt even when the email is unknown. Skipping it would make those requests much faster,
+		// and the response time alone would reveal which emails are registered.
+		boolean passwordMatches = encoder.matches(req.password(),
+				user == null ? dummyHash : user.getPasswordHash());
+		if (user == null || !passwordMatches) {
+			throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Invalid email or password");
+		}
 		return new AuthResponse(jwt.issue(user.getId()), UserResponse.from(user));
 	}
 

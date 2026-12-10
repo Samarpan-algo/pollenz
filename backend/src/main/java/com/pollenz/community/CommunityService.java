@@ -1,6 +1,7 @@
 package com.pollenz.community;
 
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -21,16 +22,18 @@ public class CommunityService {
 
 	private final CommunityRepository communities;
 	private final MembershipRepository memberships;
+	private final Clock clock;
 	private final SecureRandom random = new SecureRandom();
 
-	public CommunityService(CommunityRepository communities, MembershipRepository memberships) {
+	public CommunityService(CommunityRepository communities, MembershipRepository memberships, Clock clock) {
 		this.communities = communities;
 		this.memberships = memberships;
+		this.clock = clock;
 	}
 
 	@Transactional
 	public CommunitySummary create(long userId, CreateCommunityRequest req) {
-		Instant now = Instant.now();
+		Instant now = clock.instant();
 		Community community = communities.save(
 				new Community(req.name().trim(), uniqueInviteCode(), userId, now));
 		memberships.save(new Membership(userId, community.getId(), Role.ADMIN, now));
@@ -47,7 +50,7 @@ public class CommunityService {
 			throw alreadyMember();
 		}
 		try {
-			memberships.saveAndFlush(new Membership(userId, community.getId(), Role.MEMBER, Instant.now()));
+			memberships.saveAndFlush(new Membership(userId, community.getId(), Role.MEMBER, clock.instant()));
 		}
 		catch (DataIntegrityViolationException ex) {
 			// Concurrent double join: the (user_id, community_id) unique constraint is the final guard.
