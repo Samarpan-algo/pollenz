@@ -22,7 +22,7 @@ This file is the contract for every phase. If code and this file disagree, fix o
 | Tests | JUnit 5, Spring Boot Test, Testcontainers (PostgreSQL) |
 | Frontend | React + Vite + Tailwind (JavaScript), in `frontend/` |
 | Local infra | `docker-compose.yml` (PostgreSQL) |
-| CI / deploy | GitHub Actions; Render (API), Neon (DB), Vercel (frontend) |
+| CI / deploy | GitHub Actions; Render (API), Supabase PostgreSQL (DB), Vercel (frontend) |
 
 ## Repository layout
 
@@ -32,7 +32,7 @@ backend/                     Spring Boot app, base package com.pollenz
     common/                  error handling, shared types
     config/                  security, websocket, openapi config
     auth/  user/  community/  pool/  chat/
-  src/main/resources/db/migration/   Flyway: V1__..., V2__...
+  src/main/resources/db/migration/   Flyway: V1__..., V2__..., V3__..., afterMigrate.sql
 frontend/                    React app
 docs/SPEC.md
 docker-compose.yml
@@ -55,8 +55,8 @@ Each feature package holds its own controller, service, repository, entity and D
   `COMMUNITY_NOT_FOUND`, `ALREADY_MEMBER`, `NOT_A_MEMBER`.
 - Creating a resource returns 201 with its DTO. The current user id reaches a controller as
   `@AuthenticationPrincipal Long userId`.
-- Config through environment variables with local defaults: `DB_URL`, `DB_USER`, `DB_PASSWORD`,
-  `JWT_SECRET`, `CORS_ORIGIN`.
+- Config through environment variables: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (required;
+  local defaults only in the `dev` profile, `application-dev.yml`), `CORS_ORIGIN`, `DB_POOL_SIZE`.
 - Every service rule gets a test. Integration tests use Testcontainers, not H2.
 
 ## Data model
@@ -77,6 +77,9 @@ messages       id, pool_id, sender_id -> users, body, created_at
 `platform`: `BLINKIT | INSTAMART | ZEPTO | BIGBASKET | OTHER`.
 `est_price_paise` and `final_price_paise` are line totals, not unit prices.
 `pools.version` is a JPA `@Version` column for optimistic locking.
+Every money column has a non-negative CHECK. Every table has row level security enabled with no
+policies (V3), so Supabase's Data API cannot read or write it; the backend owns the tables and is
+not affected.
 
 ## Pool lifecycle
 
@@ -202,5 +205,6 @@ GET    /pools/{id}/messages                chat history, oldest first
 | 5 | WebSocket events and chat |
 | 6 | Frontend |
 | 7 | CI, deploy, README |
+| 8 | Supabase readiness (V3: RLS, money checks, indexes), required secrets, Mockito unit tests |
 
 Out of scope: payment gateway, quick-commerce API integration, email, ratings, admin moderation.
