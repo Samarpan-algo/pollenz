@@ -4,98 +4,165 @@ import { usePrefersReducedMotion } from '../hooks/useInView.js'
 /*
  * Animated honeycomb for the landing page hero.
  *
- * Each "shape" is a text grid that says which honeycomb cells are filled, and in which colour ('.'
- * means empty). One fixed set of hexagon tiles, as many as the largest shape needs, is shared by
- * every shape. When the shape changes, each tile travels to its new cell and takes its new colour
- * through a CSS transition on transform and fill. No animation library is used.
+ * Each "shape" is a text grid that says which honeycomb cells are filled ('.' means empty), plus a
+ * palette from @theme in index.css. One fixed set of hexagon tiles, as many as the largest shape
+ * needs, is shared by every shape. Every STEP_MS the next shape takes over: each tile travels to its
+ * new cell and takes its new colour through a CSS transition on transform and fill. The shapes loop
+ * without stopping. Visitors who ask for reduced motion see the first shape as a still image. No
+ * animation library is used.
  */
 
-// Each letter in a shape grid maps to a theme colour (see @theme in index.css).
-const COLORS = {
-  M: 'var(--color-marigold)',
-  D: 'var(--color-marigold-dark)',
-  L: 'var(--color-marigold-light)',
-  G: 'var(--color-paid-mid)',
+// One palette per shape. `ink` colours the caption: a shade dark enough to read as text.
+const PALETTES = {
+  marigold: {
+    main: 'var(--color-marigold)',
+    dark: 'var(--color-marigold-dark)',
+    light: 'var(--color-marigold-light)',
+    ink: 'var(--color-marigold-ink)',
+  },
+  blue: {
+    main: 'var(--color-blue)',
+    dark: 'var(--color-blue-dark)',
+    light: 'var(--color-blue-light)',
+    ink: 'var(--color-blue-dark)',
+  },
+  violet: {
+    main: 'var(--color-violet)',
+    dark: 'var(--color-violet-dark)',
+    light: 'var(--color-violet-light)',
+    ink: 'var(--color-violet-dark)',
+  },
+  leaf: {
+    main: 'var(--color-leaf)',
+    dark: 'var(--color-leaf-dark)',
+    light: 'var(--color-leaf-light)',
+    ink: 'var(--color-leaf-dark)',
+  },
 }
 
 /*
  * Shape grids: 11 rows. Even rows (0, 2, ...) have 11 tiles; odd rows have 10 tiles and are shifted
- * right by half a tile, so the rows interlock like a honeycomb. Edit a letter to recolour a tile.
+ * right by half a tile, so the rows interlock like a honeycomb.
+ *   X  main tile: drawn in the mosaic mix of the palette's main, dark and light shades
+ *   W  light tile: always the palette's light shade, for details such as a tag or dots
+ *   .  empty cell
  */
 const SHAPES = [
   {
     caption: 'Order together',
-    // Shopping bag: a handle on top and a body with a darker rim and one light tag.
+    palette: PALETTES.marigold,
+    // Shopping bag: a handle on top and a body with a light tag in the middle.
     grid: [
-      '....DDD....',
-      '...D..D...',
-      '...D...D...',
-      '.DDDDDDDD.',
-      '.MMMMMMMMM.',
-      '.MMMMMMMM.',
-      '.MMMMLMMMM.',
-      '.MMMMMMMM.',
-      '.MMMMMMMMM.',
-      '.MMMMMMMM.',
-      '.DDDDDDDDD.',
+      '....XXX....',
+      '...X..X...',
+      '...X...X...',
+      '.XXXXXXXX.',
+      '.XXXXXXXXX.',
+      '.XXXXXXXX.',
+      '.XXXWWWXXX.',
+      '.XXXWWXXX.',
+      '.XXXWWWXXX.',
+      '.XXXXXXXX.',
+      '.XXXXXXXXX.',
     ],
   },
   {
-    caption: 'With your hostel',
-    // Hostel building: a pointed roof, rows of light windows and a door at the bottom.
+    caption: 'Chat live',
+    palette: PALETTES.blue,
+    // Speech bubble: a rounded body with three light dots and a tail at the bottom left.
     grid: [
-      '.....D.....',
-      '....DD....',
-      '...DDDDD...',
-      '..DDDDDD..',
-      '.MLMMLMMLM.',
-      '.MMMMMMMM.',
-      '.MLMMLMMLM.',
-      '.MMMMMMMM.',
-      '.MLMMLMMLM.',
-      '.MMMDDMMM.',
-      '.MMMMDMMMM.',
+      '..XXXXXXX..',
+      '.XXXXXXXX.',
+      '.XXXXXXXXX.',
+      'XXXXXXXXXX',
+      '.XXWXWXWXX.',
+      'XXXXXXXXXX',
+      '.XXXXXXXXX.',
+      '.XXXXXXXX.',
+      '..XXX......',
+      '.XX.......',
+      '.X.........',
     ],
   },
   {
     caption: 'Split the bill',
-    // A disc cut into three slices, one shade per slice.
+    palette: PALETTES.violet,
+    // Rupee sign: two bars on top and a stroke that bends down to the bottom right.
     grid: [
-      '...LLMMM...',
-      '.LLLLMMMM.',
-      '.LLLLMMMMM.',
-      'LLLLLMMMMM',
-      'LLLLLMMMMMM',
-      'LLLLLMMMMM',
-      'LLLLDDDMMMM',
-      'LLDDDDDDMM',
-      '.DDDDDDDDD.',
-      '.DDDDDDDD.',
-      '...DDDDD...',
+      '.XXXXXXXXX.',
+      '....XXX...',
+      '......XX...',
+      '.XXXXXXXX.',
+      '......XX...',
+      '.....XX...',
+      '.XXXXXX....',
+      '..XXX.....',
+      '....XXX....',
+      '.....XX...',
+      '......XXX..',
     ],
   },
   {
     caption: 'All settled',
-    // A green tick.
+    palette: PALETTES.leaf,
+    // A tick.
     grid: [
       '...........',
       '..........',
-      '........GG.',
-      '.......GGG',
-      '.GG....GGG.',
-      'GGG...GG..',
-      '.GGG.GGG...',
-      '.GGGGGG...',
-      '..GGGG.....',
-      '...GG.....',
+      '........XX.',
+      '.......XXX',
+      '.XX....XXX.',
+      'XXX...XX..',
+      '.XXX.XXX...',
+      '.XXXXXX...',
+      '..XXXX.....',
+      '...XX.....',
       '...........',
     ],
   },
 ]
 
+/** Cells that touch (row, col) in the honeycomb. Odd rows sit half a tile to the right. */
+function neighbours(row, col) {
+  const shift = row % 2 ? 0 : -1
+  return [
+    [row, col - 1],
+    [row, col + 1],
+    [row - 1, col + shift],
+    [row - 1, col + shift + 1],
+    [row + 1, col + shift],
+    [row + 1, col + shift + 1],
+  ]
+}
+
+/*
+ * Which shade an X tile at (row, col) gets. A fixed integer hash of the cell position scatters the
+ * shades the same way on every render, so each shape looks like a mosaic rather than one flat
+ * colour: mostly main, some dark and a few light. An X tile next to a W tile never turns light, so
+ * details drawn with W (the bag's tag, the bubble's dots) stay easy to see.
+ */
+function mosaicShade(grid, palette, row, col) {
+  let n = Math.imul(row * 31 + col, 2654435761) >>> 0
+  n ^= n >>> 15
+  n = Math.imul(n, 0x2c1b3c6d) >>> 0
+  n ^= n >>> 12
+  const pick = n % 12
+  if (pick < 7) return palette.main
+  if (pick < 10) return palette.dark
+  const touchesW = neighbours(row, col).some(([r, c]) => grid[r]?.[c] === 'W')
+  return touchesW ? palette.dark : palette.light
+}
+
+function tileFill(grid, palette, row, col) {
+  const letter = grid[row][col]
+  if (letter === 'X') return mosaicShade(grid, palette, row, col)
+  if (letter === 'W') return palette.light
+  return null
+}
+
 const STEP_MS = 3000 // time each shape stays on screen
 const MOVE_MS = 900 // how long one tile takes to travel to its new cell
-const STAGGER_MS = 4 // extra delay per tile; the last of 96 tiles starts about 380 ms after the first
+const STAGGER_MS = 4 // extra delay per tile; the last of 76 tiles starts about 300 ms after the first
 const RADIUS = 10 // hexagon centre-to-corner distance, in SVG units
 const TILE_W = Math.sqrt(3) * RADIUS // width of a pointy-top hexagon
 const ROW_H = 1.5 * RADIUS // vertical distance between row centres
@@ -121,9 +188,12 @@ function cellCentre(row, col) {
  * tile 1 to the next, and so on. Because every shape is read the same way, each tile travels a
  * fairly short path between shapes instead of jumping across the picture.
  */
-const TARGETS = SHAPES.map(({ grid }) =>
+const TARGETS = SHAPES.map(({ grid, palette }) =>
   grid.flatMap((line, row) =>
-    [...line].flatMap((letter, col) => (COLORS[letter] ? [{ ...cellCentre(row, col), fill: COLORS[letter] }] : [])),
+    [...line].flatMap((_, col) => {
+      const fill = tileFill(grid, palette, row, col)
+      return fill ? [{ ...cellCentre(row, col), fill }] : []
+    }),
   ),
 )
 
@@ -140,13 +210,16 @@ function tileTarget(s, i) {
   return { ...cells[i % cells.length], scale: 0 }
 }
 
-// Fail fast in development if a grid row has the wrong length.
+// Fail fast in development if a grid row has the wrong length or an unknown letter.
 if (import.meta.env.DEV) {
   SHAPES.forEach(({ caption, grid }) =>
     grid.forEach((line, row) => {
       const expected = row % 2 ? 10 : 11
       if (grid.length !== ROWS || line.length !== expected) {
         console.error(`HoneycombHero: shape "${caption}" row ${row} should have ${expected} tiles`)
+      }
+      if (/[^XW.]/.test(line)) {
+        console.error(`HoneycombHero: shape "${caption}" row ${row} has a letter other than X, W or .`)
       }
     }),
   )
@@ -155,15 +228,14 @@ if (import.meta.env.DEV) {
 export default function HoneycombHero({ className = '' }) {
   const reducedMotion = usePrefersReducedMotion()
   const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const animating = !reducedMotion && !paused
 
-  // Advance to the next shape every STEP_MS. The cleanup clears the timer on pause and on unmount.
+  // Advance to the next shape every STEP_MS, looping forever. Skipped with reduced motion; the
+  // cleanup clears the timer on unmount and when reduced motion is switched on.
   useEffect(() => {
-    if (!animating) return undefined
+    if (reducedMotion) return undefined
     const timer = setInterval(() => setIndex((i) => (i + 1) % SHAPES.length), STEP_MS)
     return () => clearInterval(timer)
-  }, [animating])
+  }, [reducedMotion])
 
   // With reduced motion, show the first shape as a still image.
   const shapeIndex = reducedMotion ? 0 : index
@@ -175,7 +247,11 @@ export default function HoneycombHero({ className = '' }) {
         viewBox={`0 0 ${WIDTH.toFixed(1)} ${HEIGHT}`}
         className="h-auto w-full"
         role="img"
-        aria-label="Honeycomb tiles forming a shopping bag, a hostel, a bill split three ways and a tick."
+        aria-label={
+          reducedMotion
+            ? 'Honeycomb tiles forming a shopping bag.'
+            : 'Honeycomb tiles forming, in turn, a shopping bag, a speech bubble, a rupee sign and a tick.'
+        }
       >
         {Array.from({ length: TILE_COUNT }, (_, i) => {
           const t = tileTarget(shapeIndex, i)
@@ -201,17 +277,13 @@ export default function HoneycombHero({ className = '' }) {
           )
         })}
       </svg>
-      <figcaption className="flex items-center gap-3 whitespace-nowrap">
-        <span className="text-base font-bold text-ink sm:text-lg">{shape.caption}</span>
-        {!reducedMotion && (
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-muted hover:bg-marigold-soft"
-          >
-            {paused ? 'Play animation' : 'Pause animation'}
-          </button>
-        )}
+      {/* Full width and one line, so a longer or shorter caption never moves anything around it.
+          The colour follows the shape, using the palette's dark text shade. */}
+      <figcaption
+        className="w-full text-center text-xl font-bold whitespace-nowrap transition-colors duration-700 sm:text-2xl"
+        style={{ color: shape.palette.ink }}
+      >
+        {shape.caption}
       </figcaption>
     </figure>
   )
