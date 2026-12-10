@@ -31,20 +31,24 @@ export default function LandingPage() {
       </header>
 
       <main>
-        {/* Mobile: headline, animation, text, button. Desktop: text left, animation right. */}
-        <section className="mx-auto grid max-w-5xl items-center gap-x-10 gap-y-3 px-4 pt-4 pb-12 lg:grid-cols-2 lg:pt-12 lg:pb-20">
-          <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:col-start-1 lg:self-end">
-            Order groceries together, split the bill exactly.
-          </h1>
-          <HoneycombHero className="mx-auto w-full max-w-44 sm:max-w-64 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:max-w-md" />
-          <p className="text-base text-ink-muted sm:text-lg lg:col-start-1">
-            Pool one quick-commerce order with your hostel. The host places the order, everyone pays
-            their share by UPI, and Pollenz keeps track.
-          </p>
-          <div className="lg:col-start-1 lg:self-start">
-            <ButtonLink as={Link} to="/register" variant="brand" className="w-full px-6 py-3 text-base sm:w-auto">
-              Sign up free
-            </ButtonLink>
+        {/* Mobile: headline, animation, text, button. Desktop: text left, animation right.
+            The faint honeycomb outline behind it is decoration only (see .hero-honeycomb). */}
+        <section className="relative isolate">
+          <div aria-hidden="true" className="hero-honeycomb pointer-events-none absolute inset-0 -z-10" />
+          <div className="mx-auto grid max-w-5xl items-center gap-x-10 gap-y-3 px-4 pt-4 pb-12 lg:grid-cols-2 lg:pt-12 lg:pb-20">
+            <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:col-start-1 lg:self-end">
+              Order groceries together, split the bill exactly.
+            </h1>
+            <HoneycombHero className="mx-auto w-full max-w-44 sm:max-w-64 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:max-w-md" />
+            <p className="text-base text-ink-muted sm:text-lg lg:col-start-1">
+              Pool one quick-commerce order with your hostel. The host places the order, everyone pays
+              their share by UPI, and Pollenz keeps track.
+            </p>
+            <div className="lg:col-start-1 lg:self-start">
+              <ButtonLink as={Link} to="/register" variant="brand" className="w-full px-6 py-3 text-base sm:w-auto">
+                Sign up free
+              </ButtonLink>
+            </div>
           </div>
         </section>
 

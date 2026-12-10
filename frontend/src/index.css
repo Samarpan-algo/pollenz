@@ -25,6 +25,18 @@
   --color-marigold-soft: #fdf1d6;
   --color-marigold-ink: #9a5b00;
 
+  /* Landing page hero shapes: main, dark and light tile shades. Each dark shade also colours its
+     shape's caption (marigold uses marigold-ink), so it must stay at least 4.5:1 against paper. */
+  --color-blue: #378add;
+  --color-blue-dark: #185fa5;
+  --color-blue-light: #85b7eb;
+  --color-violet: #7f77dd;
+  --color-violet-dark: #534ab7;
+  --color-violet-light: #afa9ec;
+  --color-leaf: #639922;
+  --color-leaf-dark: #3b6d11;
+  --color-leaf-light: #97c459;
+
   --color-owe: #92400e;
   --color-owe-soft: #fef3c7;
   --color-paid: #166534;
@@ -47,4 +59,16 @@ body {
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+/*
+ * Landing page hero background: a faint, still honeycomb outline. One 28 x 48 tile holds a
+ * pointy-top hexagon plus the edge that joins the two hexagons below it, so it repeats seamlessly.
+ * The mask fades it out towards the bottom of the hero. The lines are kept very light so they never
+ * compete with the text on top.
+ */
+.hero-honeycomb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0 28 8v16l-14 8L0 24V8zM14 32v16' fill='none' stroke='%239a5b00' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 28px 48px;
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.6) 45%, transparent 100%);
 }
