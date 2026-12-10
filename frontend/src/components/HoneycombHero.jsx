@@ -1,4 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
+import { usePrefersReducedMotion } from '../hooks/useInView.js'
 
 /*
  * Animated honeycomb for the landing page hero.
@@ -148,19 +149,6 @@ if (import.meta.env.DEV) {
         console.error(`HoneycombHero: shape "${caption}" row ${row} should have ${expected} tiles`)
       }
     }),
-  )
-}
-
-/** True when the visitor asked the OS to reduce motion. Updates live if the setting changes. */
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-      query.addEventListener('change', onChange)
-      return () => query.removeEventListener('change', onChange)
-    },
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    () => false,
   )
 }
 
