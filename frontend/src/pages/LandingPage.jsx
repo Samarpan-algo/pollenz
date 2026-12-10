@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import HoneycombHero from '../components/HoneycombHero.jsx'
+import HostelFooter from '../components/HostelFooter.jsx'
 import HowItWorks from '../components/HowItWorks.jsx'
 import { BagIcon, BoltIcon, RupeeIcon, SplitIcon } from '../components/icons.jsx'
 import { ButtonLink, Logo } from '../components/ui.jsx'
@@ -69,19 +70,7 @@ export default function LandingPage() {
         <HowItWorks />
       </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-ink-muted">
-          <Logo className="text-base" />
-          <nav className="flex gap-4">
-            <Link to="/login" className="hover:text-ink">
-              Log in
-            </Link>
-            <Link to="/register" className="hover:text-ink">
-              Sign up
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <HostelFooter />
     </div>
   )
 }
