@@ -30,21 +30,21 @@ export default function FinalBillForm({ pool, refresh }) {
   }
 
   return (
-    <Section title="Enter final bill">
+    <Section title="Enter final bill" id="final-bill">
       <Card>
         <form onSubmit={submit} className="space-y-3">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-ink-muted">
             Enter what each item actually cost (total for the quantity). Use 0 for an unavailable item.
           </p>
-          {items.length === 0 && <p className="text-sm text-slate-500">There are no items in this pool.</p>}
-          <ul className="space-y-2">
+          {items.length === 0 && <p className="text-sm text-ink-muted">There are no items in this pool.</p>}
+          <ul className="divide-y divide-line">
             {items.map((i) => (
-              <li key={i.id} className="flex items-center justify-between gap-3">
+              <li key={i.id} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0 text-sm">
                   <p className="truncate font-medium">
-                    {i.name} <span className="text-slate-500">x{i.quantity}</span>
+                    {i.name} <span className="text-ink-muted">x{i.quantity}</span>
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-muted">
                     {i.owner} · est {formatPaise(i.estPricePaise)}
                   </p>
                 </div>
@@ -62,7 +62,7 @@ export default function FinalBillForm({ pool, refresh }) {
           <Field label="Fees (₹)" hint="Delivery + handling + other shared charges. 0 if you crossed the free-delivery minimum.">
             <Input inputMode="decimal" value={fees} onChange={(e) => setFees(e.target.value)} />
           </Field>
-          <p className="text-lg font-semibold">Total: {total == null ? 'enter valid amounts' : formatPaise(total)}</p>
+          <p className="text-lg font-bold">Total: {total == null ? 'enter valid amounts' : formatPaise(total)}</p>
           <ErrorText>{error}</ErrorText>
           <Button type="submit" disabled={busy || !allValid}>
             {busy ? 'Placing...' : 'Mark as ordered'}

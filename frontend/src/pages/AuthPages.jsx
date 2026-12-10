@@ -3,17 +3,22 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import * as authApi from '../api/auth.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { useAction } from '../hooks/useAction.js'
-import { Button, Card, ErrorText, Field, Input } from '../components/ui.jsx'
+import { Button, Card, ErrorText, Field, Input, Logo } from '../components/ui.jsx'
 
 function AuthShell({ title, children, footer }) {
   return (
-    <div className="mx-auto max-w-sm space-y-4 px-4 py-10">
-      <h1 className="text-center text-2xl font-bold text-accent">Pollenz</h1>
-      <Card className="space-y-4">
-        <h2 className="text-lg font-semibold">{title}</h2>
+    <div className="mx-auto max-w-sm space-y-5 px-4 py-10">
+      <div className="space-y-2 text-center">
+        <Link to="/" aria-label="Pollenz home" className="inline-block">
+          <Logo className="text-2xl" />
+        </Link>
+        <p className="text-sm text-ink-muted">Pool one grocery order with your hostel and split the bill exactly.</p>
+      </div>
+      <Card className="space-y-4 p-6">
+        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
         {children}
       </Card>
-      <p className="text-center text-sm text-slate-600">{footer}</p>
+      <p className="text-center text-sm text-ink-muted">{footer}</p>
     </div>
   )
 }
@@ -45,7 +50,7 @@ export function LoginPage() {
       footer={
         <>
           New here?{' '}
-          <Link to="/register" className="text-accent underline">
+          <Link to="/register" className="font-semibold text-marigold-ink underline">
             Create an account
           </Link>
         </>
@@ -91,7 +96,7 @@ export function RegisterPage() {
       footer={
         <>
           Already registered?{' '}
-          <Link to="/login" className="text-accent underline">
+          <Link to="/login" className="font-semibold text-marigold-ink underline">
             Log in
           </Link>
         </>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { updateMe } from '../api/auth.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { useAction } from '../hooks/useAction.js'
-import { Button, Card, ErrorText, Field, Input } from '../components/ui.jsx'
+import { Avatar, Button, Card, ErrorText, Field, Input } from '../components/ui.jsx'
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuth()
@@ -26,10 +26,15 @@ export default function ProfilePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Profile</h1>
-      <Card>
-        <form onSubmit={submit} className="space-y-3">
-          <p className="text-sm text-slate-600">{user?.email}</p>
+      <div className="flex items-center gap-3">
+        <Avatar name={user?.name} size="lg" />
+        <div className="min-w-0">
+          <h1 className="text-3xl font-extrabold tracking-tight">Profile</h1>
+          <p className="truncate text-sm text-ink-muted">{user?.email}</p>
+        </div>
+      </div>
+      <Card className="max-w-xl p-6">
+        <form onSubmit={submit} className="space-y-4">
           <Field label="Name">
             <Input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
@@ -43,7 +48,11 @@ export default function ProfilePage() {
             />
           </Field>
           <ErrorText>{error}</ErrorText>
-          {saved && <p className="text-sm text-green-700">Saved.</p>}
+          {saved && (
+            <p role="status" className="text-sm font-semibold text-paid">
+              <span aria-hidden="true">✓ </span>Saved.
+            </p>
+          )}
           <Button type="submit" disabled={busy}>
             {busy ? 'Saving...' : 'Save'}
           </Button>
