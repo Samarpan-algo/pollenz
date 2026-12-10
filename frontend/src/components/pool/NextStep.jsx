@@ -207,9 +207,9 @@ export default function NextStep({ pool, user, isHost, isMember, refresh }) {
       )}
       {showShare && hostCollecting && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-          Your own share {formatPaise(me.sharePaise)}
+          Your share {formatPaise(me.sharePaise)}
           <PaidTag paid={me.paid} />
-          <span>marked automatically because you are the host</span>
+          <span>(automatic for the host)</span>
         </p>
       )}
       <ErrorText>{error}</ErrorText>
